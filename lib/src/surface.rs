@@ -41,6 +41,9 @@ pub enum MemoryType {
     Va = bindings::VA_SURFACE_ATTRIB_MEM_TYPE_VA,
     V4L2 = bindings::VA_SURFACE_ATTRIB_MEM_TYPE_V4L2,
     UserPtr = bindings::VA_SURFACE_ATTRIB_MEM_TYPE_USER_PTR,
+    /// The original PRIME import: a `VASurfaceAttribExternalBuffers` whose `buffers` are dmabuf
+    /// file descriptors. Drivers that predate `DrmPrime2` (i965) take only this one.
+    DrmPrime = bindings::VA_SURFACE_ATTRIB_MEM_TYPE_DRM_PRIME,
     DrmPrime2 = bindings::VA_SURFACE_ATTRIB_MEM_TYPE_DRM_PRIME_2,
     DrmPrime3 = bindings::VA_SURFACE_ATTRIB_MEM_TYPE_DRM_PRIME_3,
 }
