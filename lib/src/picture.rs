@@ -194,15 +194,25 @@ impl<T> Picture<PictureBegin, T> {
 
 impl<T> Picture<PictureRender, T> {
     /// Wrapper around `vaEndPicture`.
-    pub fn end(self) -> Result<Picture<PictureEnd, T>, VaError> {
+    ///
+    /// The buffers of the picture are destroyed here, as the driver has taken what it needs from
+    /// them. Keeping them for as long as the picture, which lives until its frame is no longer
+    /// displayed or referenced, is not only a waste: Intel's iHD driver places the slice data
+    /// buffers of the picture being built with a counter that destroying any slice data buffer of
+    /// the context decrements. An old picture that went away between two slices of a new one thus
+    /// made the next slice overwrite the previous one, and the new picture was corrupted.
+    pub fn end(mut self) -> Result<Picture<PictureEnd, T>, VaError> {
         // Safe because `self.inner.context` represents a valid `VAContext`.
         unsafe {
             va_check!(bindings::vaEndPicture(
                 self.inner.context.display().handle(),
                 self.inner.context.id(),
             ))
-        }
-        .map(|()| Picture {
+        }?;
+
+        self.inner.buffers.clear();
+
+        Ok(Picture {
             inner: self.inner,
             phantom: PhantomData,
         })
